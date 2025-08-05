@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Document Approval</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+  <h2 class="text-center mb-4">🛠 Admin - Document Review</h2>
+
+  <table class="table table-bordered table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Title</th>
+        <th>Schedule</th>
+        <th>Status</th>
+        <th>Uploaded At</th>
+        <th>Document</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for doc in documents %}
+      <tr>
+        <td>{{ doc['Title'] }}</td>
+        <td>{{ doc['Schedule'] }}</td>
+        <td>
+          {% if doc['Status'] == 'Approved' %}
+            <span class="badge bg-success">{{ doc['Status'] }}</span>
+          {% elif doc['Status'] == 'Pending' %}
+            <span class="badge bg-warning text-dark">{{ doc['Status'] }}</span>
+          {% else %}
+            <span class="badge bg-danger">{{ doc['Status'] }}</span>
+          {% endif %}
+        </td>
+        <td>{{ doc['Upload Time'] }}</td>
+        <td>
+          <a href="/download/{{ doc['Filename'] | replace('uploads/', '') }}" class="btn btn-sm btn-primary">Download</a>
+        </td>
+        <td>
+          {% if doc['Status'] == 'Pending' %}
+          <form method="POST" action="/update_status" class="d-flex gap-2">
+            <input type="hidden" name="doc_id" value="{{ doc['ID'] }}">
+            <select name="status" class="form-select form-select-sm">
+              <option value="Approved">Approve</option>
+              <option value="Rejected">Reject</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-success">Update</button>
+          </form>
+          {% else %}
+          <em>No Action Needed</em>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="text-center mt-4">
+    <a href="/" class="btn btn-secondary">⬅ Back to Upload</a>
+  </div>
+</div>
+
+<footer>
+  <p>Developed by <br> Cleighronne Jay Maramag and Dhon Amado Comia</p>
+</footer>
+</body>
+</html>
